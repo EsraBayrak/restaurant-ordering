@@ -19,7 +19,5 @@ public class OrderLine {
         return item.getPrice().multiply(BigDecimal.valueOf(quantity));
     }
 
-    OrderLine withQuantity(int newQuantity) {
-        return new OrderLine(item, newQuantity);
-    }
+  
 }
