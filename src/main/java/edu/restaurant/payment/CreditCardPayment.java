@@ -36,4 +36,8 @@ public class CreditCardPayment implements PaymentMethod {
         }
         return new PaymentResult("CREDIT_CARD", charged, BigDecimal.ZERO.setScale(2));
     }
+
+    public String getMaskedCardNumber() {
+        return "**** **** **** " + cardNumber.substring(12);
+    }
 }
