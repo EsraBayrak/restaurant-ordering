@@ -63,11 +63,15 @@ public class Order {
         status = OrderStatus.CANCELLED;
     }
 
-    public void markPaid() {
+    public void ensurePayable() {
         requireOpen();
         if (lines.isEmpty()) {
             throw new InvalidOrderStateException("Cannot pay an empty order");
         }
+    }
+
+    public void markPaid() {
+        ensurePayable();
         status = OrderStatus.PAID;
     }
 
