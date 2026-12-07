@@ -152,4 +152,22 @@ class OrderTest {
         order.cancel();
         assertThrows(InvalidOrderStateException.class, () -> order.markPaid());
     }
+
+    @Test
+    void ensurePayable_openOrderWithItems_doesNotThrow() {
+        order.addItem(burger, 1);
+        assertDoesNotThrow(() -> order.ensurePayable());
+    }
+
+    @Test
+    void ensurePayable_emptyOrder_throwsInvalidOrderStateException() {
+        assertThrows(InvalidOrderStateException.class, () -> order.ensurePayable());
+    }
+
+    @Test
+    void ensurePayable_cancelledOrder_throwsInvalidOrderStateException() {
+        order.addItem(burger, 1);
+        order.cancel();
+        assertThrows(InvalidOrderStateException.class, () -> order.ensurePayable());
+    }
 }

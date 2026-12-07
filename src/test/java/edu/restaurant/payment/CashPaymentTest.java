@@ -50,9 +50,5 @@ class CashPaymentTest {
                 () -> new CashPayment(new BigDecimal("50")).pay(null));
     }
 
-        @Test
-    void pay_nullTotal_throwsPaymentFailedException() {
-        assertThrows(PaymentFailedException.class,
-                () -> new CashPayment(new BigDecimal("50")).pay(null));
-    }
+       
 }
