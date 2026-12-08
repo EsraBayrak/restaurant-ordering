@@ -1,5 +1,6 @@
 package edu.restaurant.service;
 
+import edu.restaurant.payment.ServiceFeeDecorator;
 import static org.junit.jupiter.api.Assertions.*;
 
 import edu.restaurant.exception.InsufficientPaymentException;
@@ -17,6 +18,8 @@ import edu.restaurant.order.OrderStatus;
 import edu.restaurant.payment.CashPayment;
 import edu.restaurant.payment.CreditCardPayment;
 import edu.restaurant.payment.PaymentResult;
+import edu.restaurant.payment.ServiceFeeDecorator;
+
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -199,5 +202,15 @@ class RestaurantServiceTest {
     @Test
     void cancelOrder_unknownOrder_throwsOrderNotFoundException() {
         assertThrows(OrderNotFoundException.class, () -> service.cancelOrder("O999"));
+    }
+
+        @Test
+    void payOrder_withServiceFeeDecorator_chargesTotalPlusFee() {
+        Order order = service.createOrder(customer);
+        service.addItemToOrder(order.getId(), "F1", 1);
+        PaymentResult r = service.payOrder(order.getId(),
+                new ServiceFeeDecorator(new CashPayment(new BigDecimal("150")), new BigDecimal("0.10")));
+        assertEquals(new BigDecimal("132.00"), r.amountCharged());
+        assertEquals(new BigDecimal("18.00"), r.change());
     }
 }
