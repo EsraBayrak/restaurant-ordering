@@ -44,9 +44,12 @@ class RestaurantServiceTest {
 
     @Test
     void createOrder_validCustomer_returnsOpenOrder() {
-        Order order = service.createOrder(customer);
-        assertEquals(OrderStatus.OPEN, order.getStatus());
-        assertSame(customer, order.getCustomer());
+        assertEquals(OrderStatus.OPEN, service.createOrder(customer).getStatus());
+    }
+
+    @Test
+    void createOrder_validCustomer_keepsCustomer() {
+        assertSame(customer, service.createOrder(customer).getCustomer());
     }
 
     @Test
@@ -120,11 +123,18 @@ class RestaurantServiceTest {
     }
 
     @Test
-    void payOrder_cash_marksOrderPaidAndReturnsChange() {
+    void payOrder_cash_returnsChange() {
         Order order = service.createOrder(customer);
         service.addItemToOrder(order.getId(), "F1", 1);
         PaymentResult r = service.payOrder(order.getId(), new CashPayment(new BigDecimal("150")));
         assertEquals(new BigDecimal("30.00"), r.change());
+    }
+
+    @Test
+    void payOrder_cash_marksOrderPaid() {
+        Order order = service.createOrder(customer);
+        service.addItemToOrder(order.getId(), "F1", 1);
+        service.payOrder(order.getId(), new CashPayment(new BigDecimal("150")));
         assertEquals(OrderStatus.PAID, order.getStatus());
     }
 
@@ -138,11 +148,22 @@ class RestaurantServiceTest {
     }
 
     @Test
-    void payOrder_insufficientCash_throwsAndOrderStaysOpen() {
+    void payOrder_insufficientCash_throwsInsufficientPaymentException() {
         Order order = service.createOrder(customer);
         service.addItemToOrder(order.getId(), "F1", 1);
         assertThrows(InsufficientPaymentException.class,
                 () -> service.payOrder(order.getId(), new CashPayment(new BigDecimal("10"))));
+    }
+
+    @Test
+    void payOrder_insufficientCash_orderStaysOpen() {
+        Order order = service.createOrder(customer);
+        service.addItemToOrder(order.getId(), "F1", 1);
+        try {
+            service.payOrder(order.getId(), new CashPayment(new BigDecimal("10")));
+        } catch (InsufficientPaymentException expected) {
+            // expected: the failed payment must not change the order
+        }
         assertEquals(OrderStatus.OPEN, order.getStatus());
     }
 
@@ -204,13 +225,21 @@ class RestaurantServiceTest {
         assertThrows(OrderNotFoundException.class, () -> service.cancelOrder("O999"));
     }
 
-        @Test
+       @Test
     void payOrder_withServiceFeeDecorator_chargesTotalPlusFee() {
         Order order = service.createOrder(customer);
         service.addItemToOrder(order.getId(), "F1", 1);
         PaymentResult r = service.payOrder(order.getId(),
                 new ServiceFeeDecorator(new CashPayment(new BigDecimal("150")), new BigDecimal("0.10")));
         assertEquals(new BigDecimal("132.00"), r.amountCharged());
+    }
+
+    @Test
+    void payOrder_withServiceFeeDecorator_returnsChangeAfterFee() {
+        Order order = service.createOrder(customer);
+        service.addItemToOrder(order.getId(), "F1", 1);
+        PaymentResult r = service.payOrder(order.getId(),
+                new ServiceFeeDecorator(new CashPayment(new BigDecimal("150")), new BigDecimal("0.10")));
         assertEquals(new BigDecimal("18.00"), r.change());
     }
 }
