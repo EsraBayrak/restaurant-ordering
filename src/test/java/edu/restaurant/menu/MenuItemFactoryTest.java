@@ -8,10 +8,15 @@ import org.junit.jupiter.api.Test;
 
 class MenuItemFactoryTest {
 
-    @Test
+        @Test
     void create_foodCategory_returnsFoodItem() {
         MenuItem item = MenuItemFactory.create(Category.FOOD, "F1", "Burger", new BigDecimal("120"));
         assertInstanceOf(Food.class, item);
+    }
+
+    @Test
+    void create_foodCategory_setsFoodCategory() {
+        MenuItem item = MenuItemFactory.create(Category.FOOD, "F1", "Burger", new BigDecimal("120"));
         assertEquals(Category.FOOD, item.getCategory());
     }
 
