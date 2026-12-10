@@ -36,9 +36,13 @@ class DiscountDecoratorTest {
     @Test
     void pay_withCash_reducesChargedAmount() {
         PaymentMethod method = new DiscountDecorator(new CashPayment(new BigDecimal("100")), new BigDecimal("0.20"));
-        PaymentResult r = method.pay(new BigDecimal("100.00"));
-        assertEquals(new BigDecimal("80.00"), r.amountCharged());
-        assertEquals(new BigDecimal("20.00"), r.change());
+        assertEquals(new BigDecimal("80.00"), method.pay(new BigDecimal("100.00")).amountCharged());
+    }
+
+    @Test
+    void pay_withCash_returnsChangeAfterDiscount() {
+        PaymentMethod method = new DiscountDecorator(new CashPayment(new BigDecimal("100")), new BigDecimal("0.20"));
+        assertEquals(new BigDecimal("20.00"), method.pay(new BigDecimal("100.00")).change());
     }
 
     @Test
@@ -59,13 +63,19 @@ class DiscountDecoratorTest {
         assertThrows(PaymentFailedException.class, () -> method.pay(null));
     }
 
-    @Test
-    void pay_stackedWithServiceFee_appliesBothInOrder() {
+   @Test
+    void pay_stackedWithServiceFee_chargesCombinedAmount() {
         PaymentMethod method = new ServiceFeeDecorator(
                 new DiscountDecorator(new CashPayment(new BigDecimal("100")), new BigDecimal("0.10")),
                 new BigDecimal("0.10"));
-        PaymentResult r = method.pay(new BigDecimal("100.00"));
-        assertEquals(new BigDecimal("99.00"), r.amountCharged());
-        assertEquals(new BigDecimal("1.00"), r.change());
+        assertEquals(new BigDecimal("99.00"), method.pay(new BigDecimal("100.00")).amountCharged());
+    }
+
+    @Test
+    void pay_stackedWithServiceFee_returnsChangeAfterBoth() {
+        PaymentMethod method = new ServiceFeeDecorator(
+                new DiscountDecorator(new CashPayment(new BigDecimal("100")), new BigDecimal("0.10")),
+                new BigDecimal("0.10"));
+        assertEquals(new BigDecimal("1.00"), method.pay(new BigDecimal("100.00")).change());
     }
 }
