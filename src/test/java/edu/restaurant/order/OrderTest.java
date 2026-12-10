@@ -30,24 +30,39 @@ class OrderTest {
         assertThrows(InvalidCustomerException.class, () -> new Order("O2", null));
     }
 
-    @Test
-    void constructor_newOrder_isOpenAndEmpty() {
+        @Test
+    void constructor_newOrder_isOpen() {
         assertEquals(OrderStatus.OPEN, order.getStatus());
+    }
+
+    @Test
+    void constructor_newOrder_hasNoLines() {
         assertTrue(order.getLines().isEmpty());
     }
 
     @Test
-    void addItem_validItem_addsLine() {
+    void addItem_validItem_addsOneLine() {
         order.addItem(burger, 2);
         assertEquals(1, order.getLines().size());
+    }
+
+    @Test
+    void addItem_validItem_storesQuantity() {
+        order.addItem(burger, 2);
         assertEquals(2, order.getLines().get(0).getQuantity());
     }
 
     @Test
-    void addItem_sameItemTwice_mergesQuantities() {
+    void addItem_sameItemTwice_keepsSingleLine() {
         order.addItem(burger, 1);
         order.addItem(burger, 2);
         assertEquals(1, order.getLines().size());
+    }
+
+    @Test
+    void addItem_sameItemTwice_sumsQuantities() {
+        order.addItem(burger, 1);
+        order.addItem(burger, 2);
         assertEquals(3, order.getLines().get(0).getQuantity());
     }
 
