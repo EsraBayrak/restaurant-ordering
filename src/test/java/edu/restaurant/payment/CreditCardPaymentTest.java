@@ -47,14 +47,19 @@ class CreditCardPaymentTest {
         assertEquals(new BigDecimal("102.00"), r.amountCharged());
     }
 
-    @Test
-    void pay_validPayment_returnsZeroChangeAndMethodName() {
+        @Test
+    void pay_validPayment_returnsZeroChange() {
         PaymentResult r = new CreditCardPayment(VALID_CARD, new BigDecimal("500"))
                 .pay(new BigDecimal("100.00"));
         assertEquals(new BigDecimal("0.00"), r.change());
-        assertEquals("CREDIT_CARD", r.methodName());
     }
 
+    @Test
+    void pay_validPayment_returnsCreditCardMethodName() {
+        PaymentResult r = new CreditCardPayment(VALID_CARD, new BigDecimal("500"))
+                .pay(new BigDecimal("100.00"));
+        assertEquals("CREDIT_CARD", r.methodName());
+    }
     @Test
     void pay_commissionWithFraction_isRoundedToTwoDecimals() {
         PaymentResult r = new CreditCardPayment(VALID_CARD, new BigDecimal("500"))
