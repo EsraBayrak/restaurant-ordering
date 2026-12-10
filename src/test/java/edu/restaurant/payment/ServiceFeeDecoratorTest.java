@@ -34,13 +34,22 @@ class ServiceFeeDecoratorTest {
                 () -> new ServiceFeeDecorator(new CashPayment(new BigDecimal("100")), new BigDecimal("-0.1")));
     }
 
-    @Test
+       @Test
     void pay_withCash_addsFeeToChargedAmount() {
         PaymentMethod method = new ServiceFeeDecorator(new CashPayment(new BigDecimal("200")), TEN_PERCENT);
-        PaymentResult r = method.pay(new BigDecimal("100.00"));
-        assertEquals(new BigDecimal("110.00"), r.amountCharged());
-        assertEquals(new BigDecimal("90.00"), r.change());
-        assertEquals("CASH", r.methodName());
+        assertEquals(new BigDecimal("110.00"), method.pay(new BigDecimal("100.00")).amountCharged());
+    }
+
+    @Test
+    void pay_withCash_returnsChangeAfterFee() {
+        PaymentMethod method = new ServiceFeeDecorator(new CashPayment(new BigDecimal("200")), TEN_PERCENT);
+        assertEquals(new BigDecimal("90.00"), method.pay(new BigDecimal("100.00")).change());
+    }
+
+    @Test
+    void pay_withCash_keepsWrappedMethodName() {
+        PaymentMethod method = new ServiceFeeDecorator(new CashPayment(new BigDecimal("200")), TEN_PERCENT);
+        assertEquals("CASH", method.pay(new BigDecimal("100.00")).methodName());
     }
 
     @Test
