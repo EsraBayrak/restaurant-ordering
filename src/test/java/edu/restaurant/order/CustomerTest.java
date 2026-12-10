@@ -7,11 +7,14 @@ import org.junit.jupiter.api.Test;
 
 class CustomerTest {
 
+        @Test
+    void constructor_validData_storesId() {
+        assertEquals("C1", new Customer("C1", "Esra").getId());
+    }
+
     @Test
-    void constructor_validData_storesValues() {
-        Customer c = new Customer("C1", "Esra");
-        assertEquals("C1", c.getId());
-        assertEquals("Esra", c.getName());
+    void constructor_validData_storesName() {
+        assertEquals("Esra", new Customer("C1", "Esra").getName());
     }
 
     @Test
